@@ -13,6 +13,7 @@ import { ArrowRight, MapPin, Camera, Award, Shield, ChevronRight, Wallet, Coins,
 import { useTranslation } from '@/hooks/use-translation';
 import { usePublicIntegrations } from '@/hooks/use-transparency';
 import { cn } from '@/lib/utils';
+import { API_BASE_URL } from '@/lib/config';
 
 export default function HomePage() {
   const { data: markers = [], isLoading: markersLoading } = useReportMarkers();
@@ -139,6 +140,35 @@ export default function HomePage() {
                     {t('landing.opensource_cta_docs')}
                   </Button>
                 </Link>
+              </div>
+
+              {/* RDS open standard */}
+              <div className="mt-10 rounded-2xl border border-white/10 bg-white/5 p-6 text-left sm:text-center">
+                <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white">
+                  <Network className="h-3.5 w-3.5" />
+                  {t('landing.rds_badge')}
+                </div>
+                <p className="text-sm text-surface-300 sm:text-base">{t('landing.rds_text')}</p>
+                <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium sm:justify-center">
+                  <a
+                    href="https://rds.dataschema.co/es/spec/overview"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-white underline-offset-4 hover:underline"
+                  >
+                    {t('landing.rds_cta_standard')}
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                  <a
+                    href={`${API_BASE_URL}/rds/feed/reports`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-white underline-offset-4 hover:underline"
+                  >
+                    {t('landing.rds_cta_feed')}
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </div>
               </div>
             </div>
           </div>
