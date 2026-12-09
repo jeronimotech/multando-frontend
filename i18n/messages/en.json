@@ -864,7 +864,7 @@
     "opensource_subtitle": "Self-host the entire platform. Audit the code. Own your data. Connect to the national network when you're ready.",
     "opensource_cta_github": "View on GitHub",
     "opensource_cta_docs": "Self-Hosting Guide",
-    "rds_badge": "RDS 0.2 open standard",
+    "rds_badge": "RDS 0.3 open standard",
     "rds_text": "Our reports follow RDS, the open standard for citizen reports, so any city or app can read them without custom integrations. Self-declared conformance, pending verification.",
     "rds_cta_standard": "About RDS",
     "rds_cta_feed": "Open data feed",
