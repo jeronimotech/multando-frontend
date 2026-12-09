@@ -1,7 +1,7 @@
 'use client';
 export const dynamic = "force-dynamic";
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,7 @@ import { SubmitStep } from '@/components/reports/submission/submit-step';
 import { useReportForm, TOTAL_STEPS } from '@/hooks/use-report-form';
 import { useCreateReport } from '@/hooks/use-reports';
 import { useTranslation } from '@/hooks/use-translation';
+import { errorMessage, generateReportId } from '@/lib/report-submission';
 import {
   ArrowLeft,
   ArrowRight,
@@ -45,9 +46,12 @@ export default function NewReportPage() {
     infraction,
     location,
     incidentDateTime,
+    evidences,
   } = useReportForm();
 
   const createReport = useCreateReport();
+  // One id per submission, reused on retry so the API does not duplicate it.
+  const reportIdRef = useRef<string | null>(null);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
 
   const STEP_TITLES = [
@@ -70,26 +74,26 @@ export default function NewReportPage() {
 
     try {
       const formData = getFormData();
-      await createReport.mutateAsync({
-        vehiclePlate: formData.vehiclePlate,
-        vehicleType: formData.vehicleType,
-        infractionCode: formData.infractionCode,
-        latitude: formData.latitude,
-        longitude: formData.longitude,
-        address: formData.address,
-        description: formData.description,
-        evidenceIds: formData.evidenceIds,
+      reportIdRef.current ??= generateReportId();
+      const result = await createReport.mutateAsync({
+        form: formData,
+        evidences,
+        reportId: reportIdRef.current,
       });
+      if (result.failedEvidence > 0) {
+        console.warn(`${result.failedEvidence} evidence file(s) could not be attached`);
+      }
 
+      reportIdRef.current = null;
       reset();
-      router.push('/reports?submitted=true');
+      router.push(
+        result.failedEvidence > 0
+          ? `/reports?submitted=true&evidence_failed=${result.failedEvidence}`
+          : '/reports?submitted=true',
+      );
     } catch (error) {
       console.error('Failed to submit report:', error);
-      setSubmitError(
-        error instanceof Error
-          ? error.message
-          : 'Failed to submit report. Please try again.'
-      );
+      setSubmitError(errorMessage(error, 'Failed to submit report. Please try again.'));
     } finally {
       setIsSubmitting(false);
     }

@@ -1,6 +1,8 @@
 'use client';
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { submitReport } from '@/lib/report-submission';
+import type { EvidenceFile, ReportFormData } from '@/hooks/use-report-form';
 import api from '@/lib/api';
 import { useDataMode } from '@/hooks/use-api-base-url';
 import type {
@@ -9,9 +11,15 @@ import type {
   ReportMarker,
   ReportFilters,
   PaginatedResponse,
-  CreateReportRequest,
   VerificationVote,
 } from '@/types/report';
+
+export interface CreateReportInput {
+  form: ReportFormData;
+  evidences: EvidenceFile[];
+  /** Same id for retries of the same submission. */
+  reportId: string;
+}
 
 // Query keys
 export const reportKeys = {
@@ -415,17 +423,16 @@ export function useCreateReport() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (data: CreateReportRequest) => {
+    mutationFn: async ({ form, evidences, reportId }: CreateReportInput) => {
       if (USE_MOCK_DATA) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         return {
-          id: String(MOCK_REPORTS.length + 1),
-          shortId: `RPT-${String(MOCK_REPORTS.length + 1).padStart(3, '0')}`,
-          ...data,
+          report: { id: reportId, short_id: `RPT-${String(MOCK_REPORTS.length + 1).padStart(3, '0')}` },
+          failedEvidence: 0,
         };
       }
 
-      return api.post<Report>('/reports', data);
+      return submitReport(form, evidences, reportId);
     },
     onSuccess: () => {
       // Invalidate and refetch
